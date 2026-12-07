@@ -14,6 +14,7 @@
 import { buildContentRegistry } from "../authoring";
 import type { CoursePackageDefinition } from "../authoring";
 
+import { arquitecturaComputadoras } from "./arquitectura-computadoras";
 import { basesDeDatos } from "./bases-de-datos";
 import { cppDesdeCero } from "./cpp-desde-cero";
 import { csharpPoo1 } from "./csharp-poo-1";
@@ -26,6 +27,7 @@ const packages = [
   modelosMetodosDesarrolloSoftware,
   basesDeDatos,
   modelosMetodosDesarrolloSoftware2,
+  arquitecturaComputadoras,
 ] satisfies readonly CoursePackageDefinition[];
 
 export const { allCourses, allPracticeSets } = buildContentRegistry(packages);
