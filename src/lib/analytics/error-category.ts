@@ -159,10 +159,21 @@ const SQL_RULES: CategoryRule[] = [
   },
 ];
 
+/**
+ * Web (JavaScript en el sandbox de calificación). Los errores llegan como
+ * `Uncaught ReferenceError: x is not defined` / `SyntaxError: ...`. Sólo
+ * los dos casos frecuentes; el resto cae en `other_compile_error`.
+ */
+const WEB_RULES: CategoryRule[] = [
+  { category: "undeclared_identifier", pattern: /ReferenceError: .* is not defined/i },
+  { category: "unbalanced_delimiters", pattern: /SyntaxError: .*(expecting|unexpected end|missing)/i },
+];
+
 const RULES_BY_LANGUAGE: Record<LanguageId, CategoryRule[]> = {
   cpp: CPP_RULES,
   csharp: CSHARP_RULES,
   sql: SQL_RULES,
+  web: WEB_RULES,
 };
 
 /**

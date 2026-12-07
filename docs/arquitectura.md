@@ -34,6 +34,7 @@ src/
 │   ├── landing/ · layout/ · shared/ · ui/
 ├── lib/
 │   ├── executor/            # adapters: wandbox · piston · judge0 (+ normalize, feedback)
+│   │   └── web/             # perfil web en proceso: happy-dom + QuickJS (ver vista-previa-web.md)
 │   ├── code-languages/      # registro de lenguajes y perfiles de ejecución
 │   ├── execution-target.ts  # recurso → curso → perfil (frontera de confianza)
 │   ├── courses.ts · course-selection.ts · branding.ts
@@ -61,6 +62,15 @@ de Monaco, el nombre del archivo, las sugerencias, el parser de errores, el comp
 el agrupamiento de métricas. Nada de eso se infiere de un slug ni de un fence de
 markdown, y un valor desconocido en la base es un error de configuración — nunca un
 motivo para caer a C++.
+
+**Las páginas web se califican en proceso, sin ejecutar JavaScript del alumno en Node.**
+El perfil `web-dom-quickjs` (Programación Web I y II) no usa el proveedor remoto:
+`getExecutorForProfile` lo enruta a `WebDomExecutor`, que analiza el HTML/CSS con happy-dom
+(JavaScript desactivado, sin cargar recursos) y corre los `<script>` del alumno en QuickJS
+(WASM) con límites de memoria y tiempo, hablando con el DOM por un puente de operaciones
+cerradas. `TestCase.stdin` es la comprobación del caso y `expectedStdout` lo que imprime.
+La vista previa visual es un iframe aislado en el navegador del alumno y no califica. Detalle
+completo en [vista-previa-web.md](vista-previa-web.md).
 
 **La frontera de confianza está en el recurso, no en el payload.** Una petición de
 ejecución nombra UN recurso (paso, reto o práctica) y el código; nada más.

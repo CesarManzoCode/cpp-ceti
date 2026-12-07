@@ -29,6 +29,7 @@ import {
   diagnosticsFromSubmission,
 } from "@/components/editor/diagnostics";
 import { useCodeDraft } from "@/components/editor/use-code-draft";
+import { WebPreview } from "@/components/editor/web-preview";
 import { ExampleTests } from "@/components/exercise/example-tests";
 import { HintsPanel } from "@/components/exercise/hints-panel";
 import { RunOutput } from "@/components/exercise/run-output";
@@ -282,6 +283,8 @@ export function StepCodeChallenge({
             </Button>
           ) : null}
         </div>
+
+        {language === "web" ? <WebPreview code={code} /> : null}
 
         <div ref={resultRef}>
           {submission ? (

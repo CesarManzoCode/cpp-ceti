@@ -25,6 +25,8 @@ const IDENTIFIER_RULES: Record<LanguageId, RegExp> = {
   cpp: /^[a-zA-Z_][a-zA-Z0-9_]*$/,
   csharp: /^@?[a-zA-Z_][a-zA-Z0-9_]*$/,
   sql: /^[a-zA-Z_][a-zA-Z0-9_]*$/,
+  // Identificador JS, clase o id de CSS (admiten guion medio).
+  web: /^[a-zA-Z_$][a-zA-Z0-9_$-]*$/,
 };
 
 function identifierRuleFor(language: LanguageId): RegExp {

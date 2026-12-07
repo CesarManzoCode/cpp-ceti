@@ -98,10 +98,21 @@ function parseSql(): CodeDiagnostic[] {
   return [];
 }
 
+/**
+ * Web: los errores de JavaScript vienen del sandbox de calificación como
+ * `Uncaught SyntaxError: ...` sin una posición confiable en el documento
+ * HTML (el script vive dentro de un <script>, no en un archivo aparte).
+ * Igual que en SQL, se muestra el mensaje legible y no se inventa línea.
+ */
+function parseWeb(): CodeDiagnostic[] {
+  return [];
+}
+
 const PARSERS: Record<LanguageId, (text: string) => CodeDiagnostic[]> = {
   cpp: parseGcc,
   csharp: parseCsharp,
   sql: parseSql,
+  web: parseWeb,
 };
 
 /**

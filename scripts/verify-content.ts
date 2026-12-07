@@ -18,6 +18,9 @@
  *   cpp    → g++ -std=c++17 -O0 -Wall
  *   csharp → mcs + mono   (mismo compilador que el perfil csharp-mono-6.12)
  *   sql    → node:sqlite (DatabaseSync), una base efímera en memoria POR CASO
+ *   web    → `WebDomExecutor` EN PROCESO (happy-dom sin JS + QuickJS), el
+ *            MISMO motor que califica en producción: cada caso carga la
+ *            página de la solución y corre su comprobación
  *
  * SQL no usa el `sqlite3` CLI: no está instalado en este entorno de
  * verificación (ni necesariamente en CI). `node:sqlite` (disponible desde
@@ -44,6 +47,7 @@ import {
   splitAtPostCheckMarker,
 } from "../src/lib/executor/sql-postcheck";
 import { DatabaseSync, runSqlScript } from "../src/lib/executor/sql-node-runtime";
+import { WebDomExecutor } from "../src/lib/executor/web/web-dom-executor";
 
 // Los tipos de `node:sqlite` viven en `scripts/node-sqlite.d.ts` — ver ese
 // archivo para el porqué (incompatibilidad de versión de `@types/node`,
@@ -115,6 +119,10 @@ async function compileAndRun(unit: Unit, dir: string): Promise<Failure[]> {
     return runSqlCases(unit);
   }
 
+  if (unit.language === "web") {
+    return runWebCases(unit);
+  }
+
   if (unit.language === "cpp") {
     const src = join(dir, "main.cpp");
     const bin = join(dir, "program");
@@ -156,10 +164,59 @@ async function compileAndRun(unit: Unit, dir: string): Promise<Failure[]> {
  * `false`.
  */
 function readsStdin(code: string, language: LanguageId): boolean {
-  if (language === "sql") return false;
+  if (language === "sql" || language === "web") return false;
   return language === "cpp"
     ? /\bcin\s*>>|\bscanf\s*\(|\bgetline\s*\(|\bfgets\s*\(/.test(code)
     : /\bConsole\s*\.\s*Read(Line|Key)?\s*\(/.test(code);
+}
+
+/**
+ * Ejecuta los casos de una pieza web con el MISMO ejecutor de producción.
+ * Ejemplos (`code_example`): se carga la página y se compara la CONSOLA
+ * con `expectedOutput`. Retos y práctica: cada caso corre su comprobación.
+ */
+async function runWebCases(unit: Unit): Promise<Failure[]> {
+  const executor = new WebDomExecutor();
+  const failures: Failure[] = [];
+  const graded = unit.cases.filter((c) => !c.allowNonZeroExit);
+  const examples = unit.cases.filter((c) => c.allowNonZeroExit);
+
+  for (const testCase of examples) {
+    const result = await executor.execute({
+      profileId: "web-dom-quickjs",
+      sourceCode: unit.code,
+    });
+    if (!testCase.compareOutput) continue;
+    if (normalizeOutput(result.stdout) !== normalizeOutput(testCase.expectedStdout)) {
+      failures.push({
+        id: unit.id,
+        kind: "output",
+        detail: `esperado:\n${testCase.expectedStdout}\nobtenido:\n${result.stdout}\n${result.stderr}`,
+      });
+    }
+  }
+
+  if (graded.length > 0) {
+    const results = await executor.runTests(
+      { profileId: "web-dom-quickjs", sourceCode: unit.code },
+      graded.map((c, i) => ({
+        id: String(i),
+        stdin: c.stdin,
+        expectedStdout: c.expectedStdout,
+        visible: c.visible,
+        description: c.description ?? null,
+      })),
+    );
+    for (const r of results) {
+      if (r.passed) continue;
+      failures.push({
+        id: `${unit.id} · caso ${Number(r.testId) + 1}${r.description ? ` (${r.description})` : ""}`,
+        kind: r.status === "accepted" ? "output" : "runtime",
+        detail: `esperado:\n${r.expectedStdout}\nobtenido:\n${r.actualStdout}\n${r.stderr}`,
+      });
+    }
+  }
+  return failures;
 }
 
 /**

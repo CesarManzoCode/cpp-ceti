@@ -138,6 +138,14 @@ Los conjuntos de práctica declaran su `courseSlug`. El curso **nunca** se infie
 prefijo de slug: dos cursos pueden tener una unidad `arreglos` y un ejercicio con el
 mismo nombre sin pisarse.
 
+### Cursos web (HTML, CSS y JavaScript)
+
+Un curso con `language: "web"` y `executionProfile: "web-dom-quickjs"` se escribe igual, con
+dos diferencias: `starterCode`/`solutionCode` son documentos HTML completos, y en cada caso
+de prueba `stdin` es la **comprobación** (JavaScript con `print`, `texto`, `css`, `click`…)
+que corre sobre la página del alumno. Formato, directivas y API en
+[vista-previa-web.md](vista-previa-web.md#4-escribir-un-reto-web-para-autores-de-contenido).
+
 ## Agregar o cambiar una lección
 
 1. Abre (o crea) la unidad en `prisma/content/unidad-XX-*.ts` (C++) o
@@ -152,7 +160,8 @@ mismo nombre sin pisarse.
 El seed hace `upsert`: recargar un curso **no borra el progreso** de los usuarios; sólo
 recrea los pasos de las lecciones que cambiaron.
 
-> El verificador usa toolchains LOCALES (`g++` para C++, `mcs`/`mono` para C#) y necesita
+> El verificador usa toolchains LOCALES (`g++` para C++, `mcs`/`mono` para C#, `node:sqlite`
+> para SQL y el mismo `WebDomExecutor` de producción para web) y necesita
 > locale UTF-8: `LANG=C.UTF-8 npx tsx scripts/verify-content.ts`. Sin eso, cualquier
 > salida con acentos falla por el locale, no por el contenido.
 

@@ -165,6 +165,8 @@ enum ProgrammingLanguage {
   cpp
   csharp
   sql
+  /// Página web (HTML + CSS + JS). Programación Web I y II.
+  web
 }
 
 model Course {

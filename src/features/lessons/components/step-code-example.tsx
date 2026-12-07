@@ -34,6 +34,8 @@ const NEEDS_STDIN_RE: Record<LanguageId, RegExp> = {
   cpp: /\b(cin\s*>>|scanf\s*\(|getline\s*\()/,
   csharp: /\bConsole\s*\.\s*Read(Line|Key)?\s*\(/,
   sql: /[^\s\S]/,
+  // Una página web no lee stdin: su "entrada" son los eventos del usuario.
+  web: /[^\s\S]/,
 };
 
 export function StepCodeExample({

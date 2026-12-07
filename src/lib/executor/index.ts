@@ -4,6 +4,7 @@ import type { ExecutionProfileId } from "@/lib/code-languages";
 import { Judge0Executor } from "./judge0";
 import { PistonExecutor } from "./piston";
 import { WandboxExecutor } from "./wandbox";
+import { WebDomExecutor } from "./web/web-dom-executor";
 import type { CodeExecutor } from "./types";
 
 export type {
@@ -20,6 +21,7 @@ export { buildFeedback } from "./feedback";
 export { normalizeOutput } from "./normalize";
 
 let cached: CodeExecutor | null = null;
+let cachedWeb: WebDomExecutor | null = null;
 
 /**
  * Devuelve la instancia única (singleton) del executor para la app.
@@ -128,6 +130,14 @@ export function getCodeExecutor(): CodeExecutor {
 export function getExecutorForProfile(
   profileId: ExecutionProfileId,
 ): CodeExecutor {
+  // El perfil web se ejecuta EN PROCESO (happy-dom + QuickJS aislado) y no
+  // depende del proveedor remoto configurado. No es un relevo entre
+  // lenguajes: este ejecutor sólo acepta `web-dom-quickjs` y ningún adapter
+  // remoto acepta ese perfil.
+  if (profileId === "web-dom-quickjs") {
+    cachedWeb ??= new WebDomExecutor();
+    return cachedWeb;
+  }
   const executor = getCodeExecutor();
   if (!executor.supportsProfile(profileId)) {
     throw new ExecutorConfigError(
@@ -148,4 +158,5 @@ export class ExecutorConfigError extends Error {
 /** Para testing: limpia el singleton (útil en hot reload de dev). */
 export function resetCodeExecutor() {
   cached = null;
+  cachedWeb = null;
 }

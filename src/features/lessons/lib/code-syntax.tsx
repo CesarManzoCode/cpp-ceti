@@ -80,6 +80,22 @@ const SQL_KEYWORDS = new Set([
 
 const SQL_TYPES = new Set(["INTEGER", "TEXT", "REAL", "NUMERIC", "BLOB"]);
 
+const WEB_KEYWORDS = new Set([
+  "const", "let", "var", "function", "return", "if", "else", "for", "while",
+  "do", "switch", "case", "default", "break", "continue", "true", "false",
+  "null", "undefined", "new", "this", "class", "extends", "async", "await",
+  "try", "catch", "finally", "throw", "typeof", "of", "in", "import", "export",
+]);
+
+// Objetos del navegador y etiquetas/propiedades frecuentes del curso web.
+const WEB_TYPES = new Set([
+  "document", "window", "console", "localStorage", "JSON", "Math", "fetch",
+  "addEventListener", "querySelector", "querySelectorAll", "getElementById",
+  "textContent", "innerHTML", "classList", "style", "value",
+  "html", "head", "body", "div", "span", "section", "header", "footer",
+  "nav", "main", "article", "form", "input", "button", "label", "ul", "li",
+]);
+
 const VOCABULARY: Record<LanguageId, { keywords: Set<string>; types: Set<string> }> = {
   cpp: { keywords: CPP_KEYWORDS, types: CPP_TYPES },
   csharp: { keywords: CSHARP_KEYWORDS, types: CSHARP_TYPES },
@@ -87,6 +103,7 @@ const VOCABULARY: Record<LanguageId, { keywords: Set<string>; types: Set<string>
   // MAYÚSCULAS de forma consistente (convención SQL habitual); el match es
   // por texto exacto, igual que en C++/C#.
   sql: { keywords: SQL_KEYWORDS, types: SQL_TYPES },
+  web: { keywords: WEB_KEYWORDS, types: WEB_TYPES },
 };
 
 const TOKEN_CLASSES: Record<TokenKind, string> = {

@@ -121,3 +121,31 @@ LANG=C.UTF-8 npx tsx scripts/verify-content.ts cpp-desde-cero
 
 El locale UTF-8 no es opcional: sin él, cualquier salida con acentos falla
 por el entorno y no por el contenido.
+
+## 7. Lenguaje `web`: calificar HTML, CSS y JavaScript
+
+Programación Web I y II necesitan practicar HTML y CSS, y la plataforma sólo comparaba
+salida de consola. Decisiones (detalle en `docs/vista-previa-web.md`):
+
+- **Un lenguaje, no tres.** Una página trae su CSS y su JavaScript dentro del mismo
+  documento; el curso declara `language: "web"` y el único perfil `web-dom-quickjs`. Los
+  fences `html`, `css`, `js` y `javascript` pertenecen a este lenguaje.
+- **La comprobación viaja en `TestCase.stdin`.** Como en SQL (donde `stdin` es el
+  fixture), el caso de prueba conserva su forma: `stdin` es JavaScript de confianza del
+  autor que inspecciona la página, y su salida se compara con `expectedStdout` con la
+  normalización de siempre. No hay columnas nuevas.
+- **Calificación en proceso, no en el proveedor remoto.** Ningún proveedor (Wandbox, Piston,
+  Judge0) tiene un DOM. Ejecutar el JavaScript del alumno con `node:vm` o con happy-dom con
+  JS activado NO es aislamiento (el propio happy-dom lo advierte). Por eso: happy-dom sólo
+  analiza (JS desactivado, sin recursos) y el JavaScript corre en QuickJS compilado a WASM,
+  con memoria, pila y tiempo acotados, y un puente DOM de operaciones cerradas. Variante
+  `singlefile` de QuickJS: el WASM va embebido, no hay archivo `.wasm` que perder al
+  desplegar. `happy-dom` pasó de devDependency a dependencia de producción.
+- **Reloj virtual y azar fijo.** `setTimeout`/`setInterval` avanzan cuando la comprobación
+  espera (`await esperar(ms)`) y `Math.random` tiene semilla: una calificación no depende de
+  la carga del servidor.
+- **Vista previa ≠ calificación.** El alumno ve su página en un iframe con
+  `sandbox="allow-scripts allow-modals"` (origen opaco) en su propio navegador; esa vista
+  no califica nada.
+- **Esquema.** El único cambio es el valor `web` del enum `ProgrammingLanguage`
+  (migración `20261207000000_add_web_language`, aditiva).

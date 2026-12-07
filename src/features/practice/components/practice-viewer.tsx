@@ -24,6 +24,7 @@ import {
   diagnosticsFromSubmission,
 } from "@/components/editor/diagnostics";
 import { useCodeDraft } from "@/components/editor/use-code-draft";
+import { WebPreview } from "@/components/editor/web-preview";
 import { Markdown } from "@/components/shared/markdown";
 import { ExampleTests } from "@/components/exercise/example-tests";
 import { HintsPanel } from "@/components/exercise/hints-panel";
@@ -307,6 +308,8 @@ function PracticePlayer({
                   : `${diagnostics.length} errores de compilación marcados en el editor`}
               </p>
             ) : null}
+
+            {language === "web" ? <WebPreview code={code} /> : null}
 
             {submission ? (
               <SubmissionResults

@@ -17,7 +17,14 @@ export function ExampleTests({
 }) {
   if (tests.length === 0) return null;
 
-  const inputLabel = language === "sql" ? "Preparación SQL" : "Entrada";
+  // En web, `stdin` es la comprobación que corre sobre la página del
+  // alumno (ver docs/vista-previa-web.md), no una entrada que se teclea.
+  const inputLabel =
+    language === "sql"
+      ? "Preparación SQL"
+      : language === "web"
+        ? "Comprobación"
+        : "Entrada";
 
   return (
     <div className="space-y-3">

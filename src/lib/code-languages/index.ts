@@ -13,7 +13,7 @@
 // =====================================================================
 
 /** Lenguajes soportados por la plataforma. */
-export type LanguageId = "cpp" | "csharp" | "sql";
+export type LanguageId = "cpp" | "csharp" | "sql" | "web";
 
 /**
  * Perfil de ejecución: la combinación exacta de lenguaje + toolchain +
@@ -23,18 +23,25 @@ export type LanguageId = "cpp" | "csharp" | "sql";
 export type ExecutionProfileId =
   | "cpp17-wandbox"
   | "csharp-mono-6.12"
-  | "sql-sqlite3-wandbox";
+  | "sql-sqlite3-wandbox"
+  /**
+   * Página web (HTML + CSS + JavaScript) calificada EN PROCESO por
+   * `WebDomExecutor`: el HTML/CSS se analiza con happy-dom (sin ejecutar
+   * nada) y el JavaScript del alumno corre aislado en QuickJS (WASM). No
+   * depende del proveedor remoto. Ver `docs/vista-previa-web.md`.
+   */
+  | "web-dom-quickjs";
 
 export interface LanguageProfile {
   id: LanguageId;
   /** Etiqueta visible (badges, lectores de pantalla). */
   label: string;
   /** Identificador de lenguaje de Monaco. */
-  monacoLanguage: "cpp" | "csharp" | "sql";
+  monacoLanguage: "cpp" | "csharp" | "sql" | "html";
   /** Fences de markdown que representan a este lenguaje. */
   markdownFences: readonly string[];
-  extension: ".cpp" | ".cs" | ".sql";
-  defaultFileName: "main.cpp" | "Program.cs" | "main.sql";
+  extension: ".cpp" | ".cs" | ".sql" | ".html";
+  defaultFileName: "main.cpp" | "Program.cs" | "main.sql" | "index.html";
   /** Perfiles de ejecución válidos para este lenguaje. */
   executionProfiles: readonly ExecutionProfileId[];
 }
@@ -67,6 +74,17 @@ export const LANGUAGE_PROFILES = {
     defaultFileName: "main.sql",
     executionProfiles: ["sql-sqlite3-wandbox"],
   },
+  web: {
+    id: "web",
+    label: "HTML/CSS/JS",
+    monacoLanguage: "html",
+    // Un documento web trae su CSS y su JavaScript embebidos: en una
+    // lección web, un bloque ```css o ```js es parte del mismo lenguaje.
+    markdownFences: ["html", "css", "javascript", "js"],
+    extension: ".html",
+    defaultFileName: "index.html",
+    executionProfiles: ["web-dom-quickjs"],
+  },
 } as const satisfies Record<LanguageId, LanguageProfile>;
 
 export const LANGUAGE_IDS = Object.keys(LANGUAGE_PROFILES) as LanguageId[];
@@ -75,6 +93,7 @@ export const EXECUTION_PROFILE_IDS: ExecutionProfileId[] = [
   "cpp17-wandbox",
   "csharp-mono-6.12",
   "sql-sqlite3-wandbox",
+  "web-dom-quickjs",
 ];
 
 /** Lenguaje al que pertenece cada perfil de ejecución. */
@@ -82,6 +101,7 @@ const PROFILE_LANGUAGE: Record<ExecutionProfileId, LanguageId> = {
   "cpp17-wandbox": "cpp",
   "csharp-mono-6.12": "csharp",
   "sql-sqlite3-wandbox": "sql",
+  "web-dom-quickjs": "web",
 };
 
 export function isLanguageId(value: unknown): value is LanguageId {

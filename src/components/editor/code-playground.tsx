@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { CodeEditor } from "@/components/editor/code-editor";
 import { diagnosticsFromExecution } from "@/components/editor/diagnostics";
 import { OutputPanel } from "@/components/editor/output-panel";
+import { WebPreview } from "@/components/editor/web-preview";
 import { useStudySession } from "@/features/analytics/telemetry";
 import { useRunCode, type RunTarget } from "@/hooks/use-run-code";
 import type { LanguageId } from "@/lib/code-languages";
@@ -66,6 +67,8 @@ export function CodePlayground({
         minHeight={editorHeight}
         diagnostics={diagnosticsFromExecution(result, language)}
       />
+
+      {language === "web" ? <WebPreview code={code} /> : null}
 
       {showStdin ? (
         <div className="space-y-1.5">
