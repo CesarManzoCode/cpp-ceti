@@ -18,12 +18,14 @@ import { basesDeDatos } from "./bases-de-datos";
 import { cppDesdeCero } from "./cpp-desde-cero";
 import { csharpPoo1 } from "./csharp-poo-1";
 import { modelosMetodosDesarrolloSoftware } from "./modelos-metodos-desarrollo-software";
+import { modelosMetodosDesarrolloSoftware2 } from "./modelos-metodos-desarrollo-software-2";
 
 const packages = [
   cppDesdeCero,
   csharpPoo1,
   modelosMetodosDesarrolloSoftware,
   basesDeDatos,
+  modelosMetodosDesarrolloSoftware2,
 ] satisfies readonly CoursePackageDefinition[];
 
 export const { allCourses, allPracticeSets } = buildContentRegistry(packages);
