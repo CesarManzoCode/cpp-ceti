@@ -50,6 +50,9 @@ const REL_MANY: Record<string, string> = {
   rowsList: "rows",
 };
 
+/** Propiedades que el navegador convierte a texto al asignarlas. */
+const TEXT_PROPS = new Set(["textContent", "innerText", "innerHTML", "value", "nodeValue", "title", "placeholder", "alt"]);
+
 const INVOKABLE = new Set(["checkValidity", "reset"]);
 const TAG_RE = /^[a-zA-Z][a-zA-Z0-9-]*$/;
 const ADJACENT = new Set(["beforebegin", "afterbegin", "beforeend", "afterend"]);
@@ -152,7 +155,11 @@ export class DomBridge {
           throw new BridgeError("valor no admitido", "TypeError");
         }
         const n = this.node(args[0]) as unknown as Bag;
-        n[prop] = typeof value === "string" ? str(value, prop) : value;
+        // Como en el navegador, las propiedades de texto convierten el valor
+        // a cadena. happy-dom ignora valores "falsy" (`textContent = 0`
+        // dejaría el nodo vacío), así que se convierte aquí.
+        const asText = TEXT_PROPS.has(prop) && value !== null && typeof value !== "string";
+        n[prop] = typeof value === "string" ? str(value, prop) : asText ? String(value) : value;
         return null;
       }
       case "rel": {
